@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { AddSkillResult } from '../hooks/useKaptenSkills';
 
 interface SkillProfileProps {
@@ -16,7 +16,7 @@ export function SkillProfile({
   const [skillInput, setSkillInput] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = onAddSkill(skillInput);
 

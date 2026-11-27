@@ -1,25 +1,37 @@
 /**
  * Status tahapan lamaran magang pada aplikasi "Aku Mw Magang".
- * Digunakan bersama oleh Eksplorasi Lowongan, Form Lamaran Manual, War Room,
- * Detail Lamaran, Dashboard Statistik, dan Offer Comparator.
+ * Urutan panah sah antar status dijaga di `src/utils/stateMachine.ts`.
  */
 export type ApplicationStatus =
   | 'WISHLIST'
   | 'APPLIED'
+  | 'SCREENING'
   | 'INTERVIEW'
   | 'OFFER'
-  | 'REJECTED';
+  | 'REJECTED'
+  | 'GHOSTED';
 
 /**
- * Detail penawaran magang opsional untuk fitur Offer Comparator.
+ * Mode kerja lamaran. Dipakai juga sebagai komponen skor Offer Comparator.
  */
-export interface OfferDetails {
-  stipend?: number;
-  currency?: string;
-  durationMonths?: number;
-  workMode?: 'Remote' | 'Hybrid' | 'Onsite';
-  benefits?: string[];
-  notes?: string;
+export type WorkMode = 'Remote' | 'Hybrid' | 'Onsite';
+
+/**
+ * Satu item persiapan di dalam sebuah lamaran.
+ */
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/**
+ * Satu baris riwayat pada sebuah lamaran (pembuatan, perpindahan status, catatan manual).
+ */
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  message: string;
 }
 
 /**
@@ -28,21 +40,27 @@ export interface OfferDetails {
 export interface Application {
   id: string;
   company: string;
-  position: string;
+  role: string;
+  workMode: WorkMode;
   status: ApplicationStatus;
   requiredSkills: string[];
+  cvVersion?: string;
+  appliedDate?: string;
+  interviewDateTime?: string;
+  salaryOffer?: number;
+  notes?: string;
+  /** Waktu terakhir lamaran berubah (ISO). Dasar perhitungan Rawan Ghosting > 14 hari. */
+  lastUpdatedAt: string;
+  /** Waktu pembuatan lamaran (ISO). Dasar sorting "Terbaru". */
   createdAt: string;
-  updatedAt: string;
+  checklist: ChecklistItem[];
+  activityLogs: ActivityLog[];
   sourceJobId?: string;
   url?: string;
   location?: string;
   category?: string;
   jobType?: string;
   salary?: string;
-  appliedAt?: string;
-  interviewDate?: string;
-  notes?: string;
-  offerDetails?: OfferDetails;
 }
 
 /**
@@ -111,6 +129,19 @@ export interface SkillMatchResult {
  * - low: < 40% (Merah)
  */
 export type MatchLevel = 'high' | 'medium' | 'low';
+
+/**
+ * Label tampilan untuk setiap status lamaran.
+ */
+export const STATUS_LABELS: Record<ApplicationStatus, string> = {
+  WISHLIST: 'Wishlist',
+  APPLIED: 'Applied',
+  SCREENING: 'Screening',
+  INTERVIEW: 'Interview',
+  OFFER: 'Offer',
+  REJECTED: 'Rejected',
+  GHOSTED: 'Ghosted',
+};
 
 /**
  * Kunci penyimpanan localStorage bersama agar seluruh fitur tetap sinkron.
