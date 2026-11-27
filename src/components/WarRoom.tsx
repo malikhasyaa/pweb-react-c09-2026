@@ -24,6 +24,7 @@ interface WarRoomProps {
   applications: readonly Application[];
   kaptenSkills: readonly string[];
   onSimulateGhosting: (id: string) => void;
+  onSelectApplication: (id: string) => void;
 }
 
 function formatDateTime(value?: string): string {
@@ -52,6 +53,7 @@ export function WarRoom({
   applications,
   kaptenSkills,
   onSimulateGhosting,
+  onSelectApplication,
 }: WarRoomProps) {
   const {
     visibleRows,
@@ -219,6 +221,14 @@ export function WarRoom({
                       Simulasi +15 Hari
                     </button>
                   ) : null}
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => onSelectApplication(application.id)}
+                  >
+                    Detail &amp; Latihan
+                  </button>
                 </div>
               </li>
             );
