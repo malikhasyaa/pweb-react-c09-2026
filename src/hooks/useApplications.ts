@@ -59,6 +59,22 @@ export function useApplications() {
     },
     [setApplications],
   );
+  const deleteApplication = (id: string) => {
+    setApplications((prev) => prev.filter((app) => app.id !== id));
+  };
+
+  const restoreApplication = (application: Application, index: number) => {
+    setApplications((prev) => {
+      // Cegah duplikat jika entah bagaimana sudah ada
+      if (prev.some((item) => item.id === application.id)) {
+        return prev;
+      }
+      const next = [...prev];
+      const safeIndex = Math.min(Math.max(index, 0), next.length);
+      next.splice(safeIndex, 0, application);
+      return next;
+    });
+  };
 
   return {
     applications,
@@ -66,5 +82,7 @@ export function useApplications() {
     addJobToWishlist,
     addApplication,
     updateApplication,
+    deleteApplication,
+    restoreApplication,
   };
 }
